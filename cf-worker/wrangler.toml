@@ -1,5 +1,5 @@
 name = "quick-tools-api"
-main = "worker-v4.js"
+main = "worker-v5.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
