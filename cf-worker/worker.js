@@ -110,7 +110,9 @@ async function mailRequest(method, path, { token = "", payload = null } = {}) {
   if (res.status === 401) throw new ProviderError("Sesi inbox sudah tidak valid. Buat alamat baru.", 401);
   if (res.status === 429) throw new ProviderError("Terlalu banyak permintaan ke provider. Tunggu sebentar.", 429);
   if (res.status >= 500) throw new ProviderError("Provider temp mail sedang gangguan. Coba lagi.", 502);
-  if (res.status >= 400) throw new ProviderError("Permintaan ditolak provider.", 400);
+  if (res.status >= 400) {
+    throw new ProviderError("Permintaan ditolak provider (" + res.status + "): " + raw.slice(0, 160), 400);
+  }
 
   if (!raw) return {};
   try {
@@ -222,7 +224,7 @@ async function handleTempMail(request, url, origin, segments) {
 }
 
 async function handlePwned(segments, origin) {
-  const prefix = segments[1] || "";
+  const prefix = segments[2] || "";
   if (!/^[A-Fa-f0-9]{5}$/.test(prefix)) return fail("Prefix tidak valid.", 400, origin);
   const res = await fetch("https://api.pwnedpasswords.com/range/" + prefix.toUpperCase(), {
     headers: { "User-Agent": "QuickTools/1.0", "Add-Padding": "true" },
